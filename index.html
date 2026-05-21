@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ജനങ്ങൾ ജനങ്ങളാൽ - ക്വിസ്</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@100;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Manjari', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #80deea 100%); 
+            margin: 0; 
+            padding: 20px; 
+            min-height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            color: #333;
+        }
+        .container { 
+            background: white; 
+            width: 100%; 
+            max-width: 650px; 
+            padding: 2.5rem; 
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            text-align: center; 
+        }
+        h1 { color: #00796b; margin: 0 0 15px 0; }
+        .credits { 
+            font-weight: bold; 
+            color: #d84315;
+            margin-bottom: 25px; 
+            font-size: 1.1rem; 
+            background-color: #fff3e0; 
+            padding: 12px; 
+            border-radius: 8px; 
+            border: 1px dashed #ffab91;
+        }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 1.1rem; }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 2px solid #b2dfdb; 
+            border-radius: 5px;
+            font-size: 1.1rem; 
+            box-sizing: border-box; 
+        }
+        .btn { 
+            background-color: #00897b; 
+            color: white; 
+            border: none;
+            padding: 15px 25px; 
+            font-size: 1.2rem; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            margin-top: 15px; 
+            width: 100%;
+        }
+        .btn:hover { background-color: #004d40; transform: translateY(-2px); }
+        .btn:disabled { background-color: #ccc; cursor: not-allowed; transform: none; }
+        .hide { display: none; }
+        
+        .question-header { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 20px; 
+            font-size: 1rem; 
+            color: #666;
+            border-bottom: 2px solid #eee; 
+            padding-bottom: 10px; 
+        }
+        .question-text { 
+            font-size: 1.4rem; 
+            font-weight: bold;
+            margin-bottom: 25px; 
+            text-align: left; 
+            line-height: 1.6; 
+        }
+        .options-container { 
+            display: flex; 
+            flex-direction: column;
+            gap: 15px; 
+        }
+        .option-btn { 
+            background-color: #f1f8e9; 
+            border: 2px solid #c5e1a5; 
+            padding: 15px;
+            text-align: left; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 1.1rem; 
+            transition: all 0.2s; 
+            font-family: 'Manjari', sans-serif;
+        }
+        .option-btn:hover:not(:disabled) { background-color: #dcedc8; }
+        .option-btn.correct { 
+            background-color: #c8e6c9; 
+            border-color: #43a047; 
+            color: #1b5e20; 
+            font-weight: bold;
+        }
+        .option-btn.wrong { 
+            background-color: #ffcdd2; 
+            border-color: #e53935; 
+            color: #b71c1c;
+        }
+        .result-card { 
+            background: #e0f2f1; 
+            padding: 25px; 
+            border-radius: 10px; 
+            margin-top: 20px;
+        }
+        .score-big { font-size: 3.5rem; color: #00796b; font-weight: bold; margin: 10px 0;}
+        .timer-display { font-size: 1.2rem; font-weight: bold; color: #ef6c00; }
+        .hint-text { 
+            margin-top: 15px; 
+            padding: 12px; 
+            background: #fff8e1; 
+            border-left: 4px solid #ffc107;
+            text-align: left; 
+            font-style: italic; 
+            color: #555; 
+            font-size: 1rem; 
+            display: none; 
+            border-radius: 4px;
+        }
+        .review-section {
+            margin-top: 25px;
+            text-align: left;
+        }
+        .review-section h3 {
+            color: #d32f2f;
+            border-bottom: 2px solid #ffcdd2;
+            padding-bottom: 5px;
+        }
+        .review-item {
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #f44336;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .review-q { font-weight: bold; margin-bottom: 8px; font-size: 1.1rem;}
+        .review-wrong { color: #d32f2f; margin-bottom: 5px; }
+        .review-correct { color: #2e7d32; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen">
+            <h1>ജനങ്ങൾ ജനങ്ങളാൽ - ക്വിസ്</h1>
+            <div class="credits">
+                Prepared by Hamsa Jaisal<br>Government College of Teacher Education, Kozhikode
+            </div>
+            <div class="input-group"><label>വിദ്യാർത്ഥിയുടെ പേര്:</label><input type="text" id="student-name"></div>
+            <div class="input-group"><label>ക്ലാസ്:</label><input type="text" id="student-class"></div>
+            <div class="input-group"><label>ഡിവിഷൻ:</label><input type="text" id="student-div"></div>
+            <button type="button" class="btn" onclick="startQuiz()">ക്വിസ് ആരംഭിക്കുക</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hide">
+            <div class="question-header">
+                <span id="question-count">ചോദ്യം: 1/30</span>
+                <span id="timer" class="timer-display">സമയം: 00:00</span>
+            </div>
+            <div id="question-container">
+                <div class="question-text" id="question"></div>
+                <div class="options-container" id="options"></div>
+                <div id="hint-box" class="hint-text"></div>
+            </div>
+            <button type="button" class="btn" id="next-btn" onclick="nextQuestion()" disabled>അടുത്തത്</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hide">
+            <h1>ഫലം</h1>
+            <div class="credits">Prepared by Hamsa Jaisal, GCTE Kozhikode</div>
+            <div class="result-card">
+                <p>അഭിനന്ദനങ്ങൾ, <span id="result-name" style="font-weight:bold; color:#00796b; font-size:1.2rem;"></span>!</p>
+                <p style="font-size:1.1rem; margin-top:15px;">മൊത്തം സ്കോർ:</p>
+                <div class="score-big"><span id="total-score">0</span> / 30</div>
+                <p>എടുത്ത സമയം: <span id="time-taken" style="font-weight:bold;"></span></p>
+                <p id="feedback-msg" style="font-size:1.2rem; font-weight:bold; margin-top:15px;"></p>
+            </div>
+            
+            <div id="review-container" class="review-section hide">
+                <h3>തെറ്റിയ ചോദ്യങ്ങൾ</h3>
+                <div id="review-list"></div>
+            </div>
+
+            <button type="button" class="btn" style="margin-top:25px;" onclick="location.reload()">വീണ്ടും ശ്രമിക്കുക</button>
+        </div>
+    </div>
+
+    <script>
+        const originalQuizData = [
+            { q: "'ജനങ്ങൾക്ക് വേണ്ടി ജനങ്ങളാൽ നടത്തപ്പെടുന്ന ജനങ്ങളുടെ ഭരണമാണ് ജനാധിപത്യം' - ഇത് ആരുടെ വാക്കുകൾ?", options: ["മഹാത്മാ ഗാന്ധി", "എബ്രഹാം ലിങ്കൺ", "ഹെറോഡോട്ടസ്", "ജവഹർലാൽ നെഹ്‌റു"], answer: 1, hint: "അമേരിക്കയുടെ മുൻ പ്രസിഡന്റ് ആയിരുന്നു ഇദ്ദേഹം." },
+            { q: "'ഡെമോക്രസി' (Democracy) എന്ന വാക്ക് രൂപപ്പെട്ടത് ഏത് ഭാഷയിൽ നിന്നാണ്?", options: ["ലാറ്റിൻ", "ഇംഗ്ലീഷ്", "ഗ്രീക്ക്", "അറബിക്"], answer: 2, hint: "പുരാതന ഏഥൻസുമായി ബന്ധപ്പെട്ട ഭാഷയാണിത്." },
+            { q: "ഇന്ത്യയിൽ വോട്ടവകാശം ലഭിക്കുന്നതിനുള്ള കുറഞ്ഞ പ്രായം എത്ര?", options: ["21 വയസ്സ്", "25 വയസ്സ്", "18 വയസ്സ്", "20 വയസ്സ്"], answer: 2, hint: "1989-ന് ശേഷമാണ് ഈ പ്രായപരിധി നിശ്ചയിക്കപ്പെട്ടത്." },
+            { q: "'ഡെമോസ്' (Demos), 'ക്രാറ്റോസ്' (Kratos) എന്നീ വാക്കുകളുടെ അർത്ഥം യഥാക്രമം എന്താണ്?", options: ["ജനങ്ങൾ, അധികാരം", "ഭരണം, രാജാവ്", "നിയമം, നീതി", "സ്വാതന്ത്ര്യം, സമത്വം"], answer: 0, hint: "ജനാധിപത്യം എന്നാൽ 'ജനങ്ങളുടെ അധികാരം' എന്നാണ്." },
+            { q: "താഴെ പറയുന്നവയിൽ ജനാധിപത്യത്തിന്റെ ഉത്ഭവവുമായി ബന്ധപ്പെട്ട രാജ്യം ഏത്?", options: ["ഇന്ത്യ", "ഗ്രീസ്", "ചൈന", "അമേരിക്ക"], answer: 1, hint: "യൂറോപ്പിലെ ഒരു രാജ്യമാണിത്, ഏഥൻസ് ഇവിടെയാണ്." },
+            { q: "തിരഞ്ഞെടുപ്പ് കമ്മീഷന്റെ പ്രധാന ചുമതലകളിൽപ്പെടാത്തത് ഏത്?", options: ["വോട്ടർ പട്ടിക തയ്യാറാക്കൽ", "തിരഞ്ഞെടുപ്പ് തീയതി പ്രഖ്യാപിക്കൽ", "സർക്കാർ ജോലികൾ നൽകൽ", "മാതൃകാ പെരുമാറ്റച്ചട്ടം നടപ്പിലാക്കൽ"], answer: 2, hint: "തിരഞ്ഞെടുപ്പുമായി ബന്ധമില്ലാത്ത പ്രവൃത്തി ഏതാണ്?" },
+            { q: "ഇന്ത്യയിൽ നിലനിൽക്കുന്ന ജനാധിപത്യ രീതി ഏതാണ്?", options: ["പ്രത്യക്ഷ ജനാധിപത്യം", "പരോക്ഷ ജനാധിപത്യം", "സൈനിക ഭരണം", "രാജവാഴ്ച"], answer: 1, hint: "നാം നമ്മുടെ പ്രതിനിധികളെ തിരഞ്ഞെടുക്കുകയാണ് ചെയ്യുന്നത്." },
+            { q: "ഗ്രാമസഭകളിൽ ആർക്കൊക്കെയാണ് പങ്കെടുക്കാൻ അവകാശമുള്ളത്?", options: ["ഗ്രാമത്തിലെ 50 വയസ്സ് കഴിഞ്ഞവർക്ക് മാത്രം", "ആ വാർഡിലെ വോട്ടർ പട്ടികയിൽ പേരുള്ള എല്ലാവർക്കും", "തിരഞ്ഞെടുക്കപ്പെട്ട മെമ്പർമാർക്ക് മാത്രം", "സർക്കാർ ഉദ്യോഗസ്ഥർക്ക് മാത്രം"], answer: 1, hint: "18 വയസ്സ് പൂർത്തിയായി വോട്ടർ പട്ടികയിൽ പേരുള്ള ആ വാർഡിലെ എല്ലാവരും." },
+            { q: "ഇന്ന് നിലവിലുള്ള പാർലമെന്റ് സംവിധാനത്തിന് തുടക്കം കുറിച്ച രാജ്യം ഏത്?", options: ["ഇംഗ്ലണ്ട് (UK)", "ഫ്രാൻസ്", "റഷ്യ", "ജർമ്മനി"], answer: 0, hint: "യുണൈറ്റഡ് കിംഗ്‌ഡത്തിന്റെ ഭാഗമായ രാജ്യം." },
+            { q: "ഇന്ത്യയിലെ തിരഞ്ഞെടുപ്പ് കമ്മീഷൻ അംഗങ്ങളെ നിയമിക്കുന്നത് ആരാണ്?", options: ["പ്രധാനമന്ത്രി", "സുപ്രീം കോടതി ചീഫ് ജസ്റ്റിസ്", "രാഷ്ട്രപതി", "ഗവർണർ"], answer: 2, hint: "ഇന്ത്യയുടെ പ്രഥമ പൗരൻ." },
+            { q: "താഴെ പറയുന്നവയിൽ ശരിയായ ജോഡി ഏത്?", options: ["പ്രത്യക്ഷ ജനാധിപത്യം - ഇന്ത്യ", "ഹെറോഡോട്ടസ് - ഡെമോക്രസി എന്ന പദം", "വോട്ടിംഗ് പ്രായം - 21 വയസ്സ്", "ഗ്രാമസഭ - പരോക്ഷ ജനാധിപത്യം"], answer: 1, hint: "ഒരു ഗ്രീക്ക് ചരിത്രകാരനെ ഓർക്കുക." },
+            { q: "തിരഞ്ഞെടുപ്പ് പ്രക്രിയയുടെ ഘട്ടങ്ങളെ ശരിയായ ക്രമത്തിൽ ക്രമീകരിച്ചത് ഏത്?", options: ["വിജ്ഞാപനം -> വോട്ടെടുപ്പ് -> പത്രിക സമർപ്പിക്കൽ", "വിജ്ഞാപനം -> പത്രിക സമർപ്പിക്കൽ -> സൂക്ഷ്മ‌പരിശോധന -> വോട്ടെടുപ്പ്", "വോട്ടെടുപ്പ് -> പ്രചരണം -> വിജ്ഞാപനം", "പത്രിക സമർപ്പിക്കൽ -> വിജ്ഞാപനം -> വോട്ടെടുപ്പ്"], answer: 1, hint: "തിരഞ്ഞെടുപ്പ് തീയതി പ്രഖ്യാപിച്ച ശേഷമാണ് സ്ഥാനാർത്ഥികൾ പത്രിക നൽകുന്നത്." },
+            { q: "താഴെ പറയുന്നവയിൽ ജനാധിപത്യത്തിന്റെ സവിശേഷത അല്ലാത്തത് ഏത്?", options: ["നിയമവാഴ്ച", "സ്വതന്ത്ര മാധ്യമങ്ങൾ", "പാരമ്പര്യമായി അധികാരം ലഭിക്കൽ", "സ്വതന്ത്ര നീതിന്യായ വ്യവസ്ഥ"], answer: 2, hint: "രാജാക്കന്മാരുടെ ഭരണത്തിൽ സംഭവിക്കുന്നത് ജനാധിപത്യത്തിൽ സംഭവിക്കില്ല." },
+            { q: "പങ്കാളിത്ത ജനാധിപത്യം (Direct Democracy) ഏറ്റവും പ്രായോഗികമാകുന്നത് എവിടെയാണ്?", options: ["ജനസംഖ്യയും വിസ്തൃതിയും കൂടിയ രാജ്യങ്ങളിൽ", "ജനസംഖ്യയും വിസ്തൃതിയും കുറഞ്ഞ പ്രദേശങ്ങളിൽ", "നഗരസഭകളിൽ മാത്രം", "എല്ലാ രാജ്യങ്ങളിലും"], answer: 1, hint: "സ്വിറ്റ്‌സർലൻഡ് ഇതിനൊരു ഉദാഹരണമാണ്." },
+            { q: "'സാർവത്രിക പ്രായപൂർത്തി വോട്ടവകാശം' എന്നതുകൊണ്ട് അർത്ഥമാക്കുന്നത് എന്ത്?", options: ["പണക്കാർക്ക് മാത്രം വോട്ട് ചെയ്യാം", "വിദ്യാഭ്യാസം ഉള്ളവർക്ക് മാത്രം വോട്ട് ചെയ്യാം", "വിവേചനമില്ലാതെ നിശ്ചിത പ്രായം തികഞ്ഞ എല്ലാവർക്കും വോട്ട് ചെയ്യാം", "പുരുഷന്മാർക്ക് മാത്രം വോട്ട് ചെയ്യാം"], answer: 2, hint: "എല്ലാവർക്കും തുല്യ അവകാശം നൽകുന്നു." },
+            { q: "താഴെ പറയുന്നവയിൽ തദ്ദേശ സ്വയംഭരണ സ്ഥാപനങ്ങളിൽ ഉൾപ്പെടാത്തത് ഏത്?", options: ["ഗ്രാമപഞ്ചായത്ത്", "നിയമസഭ", "മുനിസിപ്പാലിറ്റി", "ബ്ലോക്ക് പഞ്ചായത്ത്"], answer: 1, hint: "സംസ്ഥാനം മുഴുവൻ ഇതിന്റെ പരിധിയിൽ വരുന്നു, ഒരു പ്രാദേശിക സ്ഥാപനമല്ല." },
+            { q: "ഏത് വർഷം വരെയായിരുന്നു ഇന്ത്യയിലെ വോട്ടിംഗ് പ്രായം 21 വയസ്സായിരുന്നത്?", options: ["1947", "1950", "1989", "2000"], answer: 2, hint: "തൊണ്ണൂറുകൾക്ക് തൊട്ടുമുമ്പ്." },
+            { q: "താഴെ പറയുന്നവയിൽ ജനാധിപത്യപരമായ പെരുമാറ്റം ഏത്?", options: ["മറ്റുള്ളവരുടെ അഭിപ്രായം കേൾക്കാതെ തീരുമാനം എടുക്കുക", "ഭിന്നാഭിപ്രായങ്ങളെ ബഹുമാനിക്കുകയും ചർച്ച ചെയ്യുകയും ചെയ്യുക", "സ്വന്തം ഇഷ്ടം മാത്രം നടപ്പിലാക്കുക", "നിയമങ്ങൾ അനുസരിക്കാതിരിക്കുക"], answer: 1, hint: "കുടുംബത്തിലും സ്കൂളിലും നാം പാലിക്കേണ്ട രീതി." },
+            { q: "തെറ്റായ ജോഡി കണ്ടെത്തുക:", options: ["ഗ്രാമസഭ - എല്ലാ വോട്ടർമാരും", "പ്രത്യക്ഷ ജനാധിപത്യം - സ്വിറ്റ്സർലൻഡ്", "തിരഞ്ഞെടുപ്പ് കമ്മീഷൻ - 5 അംഗങ്ങൾ", "എബ്രഹാം ലിങ്കൺ - അമേരിക്ക"], answer: 2, hint: "തിരഞ്ഞെടുപ്പ് കമ്മീഷനിലെ അംഗങ്ങളുടെ എണ്ണം 3 ആണ്." },
+            { q: "താഴെ പറയുന്നവയിൽ ഏതാണ് 'തിരഞ്ഞെടുപ്പിന്റെ ധർമ്മങ്ങളിൽ' ഉൾപ്പെടാത്തത്?", options: ["ഗവൺമെന്റുകളെ രൂപീകരിക്കുക", "ജനങ്ങളെ ഭീഷണിപ്പെടുത്തുക", "ഭരണകർത്താക്കളെ വളർത്തിയെടുക്കുക", "ജനാധിപത്യം ശക്തിപ്പെടുത്തുക"], answer: 1, hint: "നെഗറ്റീവ് ആയ കാര്യം ഏതാണ്?" },
+            { q: "ഗ്രാമസഭയുമായി ബന്ധപ്പെട്ട് താഴെ പറയുന്നവയിൽ ശരിയായ പ്രസ്താവന ഏത്?", options: ["ഇവിടെ ജനങ്ങൾക്ക് നേരിട്ട് ഭരണകാര്യങ്ങളിൽ ഇടപെടാം", "ഇവിടെ എം.എൽ.എമാർ മാത്രമേ സംസാരിക്കൂ", "ഇത് വർഷത്തിൽ ഒരിക്കൽ മാത്രം കൂടുന്ന യോഗമാണ്", "കുട്ടികൾക്ക് വോട്ട് ചെയ്യാൻ അധികാരമുണ്ട്"], answer: 0, hint: "പങ്കാളിത്ത ജനാധിപത്യത്തിന്റെ ഉദാഹരണം." },
+            { q: "കേരള നിയമസഭയുടെ ആസ്ഥാനം എവിടെയാണ്?", options: ["കൊച്ചി", "കോഴിക്കോട്", "തിരുവനന്തപുരം", "തൃശ്ശൂർ"], answer: 2, hint: "നമ്മുടെ തലസ്ഥാന നഗരം." },
+            { q: "ജനാധിപത്യത്തിൽ മാധ്യമങ്ങളുടെ പങ്ക് എന്താണ്?", options: ["സർക്കാരിനെ എപ്പോഴും പുകഴ്ത്തുക", "ജനങ്ങളെയും ഭരണകൂടത്തെയും തമ്മിൽ ബന്ധിപ്പിക്കുക", "കലാപങ്ങൾ ഉണ്ടാക്കുക", "തിരഞ്ഞെടുപ്പ് നടത്തുക"], answer: 1, hint: "വാർത്തകൾ നമ്മളിലേക്ക് എത്തിക്കുന്നത് ആരാണ്?" },
+            { q: "താഴെ പറയുന്നവയിൽ 'കൂട്ടത്തിൽ ചേരാത്തത്' ഏത്?", options: ["ഗ്രാമപഞ്ചായത്ത്", "ജില്ലാ പഞ്ചായത്ത്", "ബ്ലോക്ക് പഞ്ചായത്ത്", "പോലീസ് സ്റ്റേഷൻ"], answer: 3, hint: "മറ്റുള്ളവ ജനപ്രതിനിധികൾ ഭരിക്കുന്ന സ്ഥാപനങ്ങളാണ്." },
+            { q: "ഇന്ത്യയുടെ ഇപ്പോഴത്തെ തിരഞ്ഞെടുപ്പ് കമ്മീഷനിൽ എത്ര അംഗങ്ങളുണ്ട്?", options: ["ഒരാൾ മാത്രം", "രണ്ട് പേർ", "മൂന്ന് പേർ", "അഞ്ച് പേർ"], answer: 2, hint: "മുഖ്യ കമ്മീഷണറും രണ്ട് അംഗങ്ങളും." },
+            { q: "ജനാധിപത്യത്തിൽ പ്രതിപക്ഷത്തിന്റെ ധർമ്മം എന്താണ്?", options: ["ഗവൺമെന്റിന്റെ പ്രവർത്തനങ്ങളെ തടസ്സപ്പെടുത്തുക", "വിമർശനങ്ങളിലൂടെ ഗവൺമെന്റിനെ തിരുത്തുക", "ഭരണത്തിൽ പങ്കാളികളാകുക", "തിരഞ്ഞെടുപ്പ് ബഹിഷ്കരിക്കുക"], answer: 1, hint: "സർക്കാർ തെറ്റുകൾ ചെയ്യുമ്പോൾ അത് ചൂണ്ടിക്കാണിക്കുന്നത് ആരാണ്?" },
+            { q: "നാമനിർദേശ പത്രിക പിൻവലിക്കാനുള്ള സമയം എപ്പോഴാണ്?", options: ["സൂക്ഷ്മപരിശോധനയ്ക്ക് ശേഷം", "വോട്ടെടുപ്പിന് ശേഷം", "ഫലപ്രഖ്യാപനത്തിന് ശേഷം", "വിജ്ഞാപനത്തിന് മുൻപ്"], answer: 0, hint: "പത്രിക ശരിയാണോ എന്ന് നോക്കിയ ശേഷം." },
+            { q: "താഴെ പറയുന്നവയിൽ ഏതാണ് ജനാധിപത്യ ജീവിതക്രമത്തിന് യോജിക്കാത്തത്?", options: ["ക്യൂ പാലിക്കുക", "പൊതുമുതൽ നശിപ്പിക്കുക", "പൊതുസ്ഥലം വൃത്തിയായി സൂക്ഷിക്കുക", "ട്രാഫിക് നിയമങ്ങൾ പാലിക്കുക"], answer: 1, hint: "നാം ചെയ്യാൻ പാടില്ലാത്ത കാര്യം." },
+            { q: "തിരഞ്ഞെടുപ്പ് പ്രചരണത്തിന് ഉപയോഗിക്കാവുന്ന മാർഗ്ഗം അല്ലാത്തത് ഏത്?", options: ["ചുവരെഴുത്തുകൾ", "മതസ്പർദ്ധ വളർത്തുന്ന പ്രസംഗങ്ങൾ", "വീടുകൾ കയറിയുള്ള വോട്ട് അഭ്യർത്ഥന", "ലഘുലേഖ വിതരണം"], answer: 1, hint: "ജനാധിപത്യത്തിന് ഭീഷണിയാകുന്ന, സമൂഹത്തെ ഭിന്നിപ്പിക്കുന്ന കാര്യം." },
+            { q: "'ഏറ്റവും ദുർബലനും ശക്തനും തുല്യമായ അവസരം ഉണ്ടായിരിക്കണം' - ജനാധിപത്യത്തെക്കുറിച്ചുള്ള ഈ സങ്കല്പം ആരുടേതാണ്?", options: ["എബ്രഹാം ലിങ്കൺ", "മഹാത്മാ ഗാന്ധി", "ബി.ആർ. അംബേദ്കർ", "സർദാർ വല്ലഭായി പട്ടേൽ"], answer: 1, hint: "ഇന്ത്യയുടെ രാഷ്ട്രപിതാവ്." }
+        ];
+
+        let quizData = [];
+        let wrongAttempts = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let seconds = 0;
+        let timerInterval;
+
+        function shuffleArray(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            const cls = document.getElementById('student-class').value.trim();
+            const div = document.getElementById('student-div').value.trim();
+
+            if (!name || !cls || !div) {
+                alert("ദയവായി എല്ലാ വിവരങ്ങളും പൂരിപ്പിക്കുക!");
+                return;
+            }
+
+            // Shuffle questions
+            quizData = shuffleArray(originalQuizData);
+            wrongAttempts = [];
+            currentQuestion = 0;
+            score = 0;
+            seconds = 0;
+
+            document.getElementById('start-screen').classList.add('hide');
+            document.getElementById('quiz-screen').classList.remove('hide');
+            
+            startTimer();
+            loadQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                document.getElementById('timer').innerText = 
+                    `സമയം: ${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            const qData = quizData[currentQuestion];
+            document.getElementById('question-count').innerText = `ചോദ്യം: ${currentQuestion + 1}/${quizData.length}`;
+            document.getElementById('question').innerText = qData.q;
+            document.getElementById('hint-box').style.display = "none";
+            document.getElementById('hint-box').innerText = "സൂചന: " + qData.hint;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+
+            qData.options.forEach((opt, index) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.innerText = opt;
+                button.classList.add('option-btn');
+                button.onclick = () => selectAnswer(index, button);
+                optionsDiv.appendChild(button);
+            });
+
+            document.getElementById('next-btn').disabled = true;
+        }
+
+        function selectAnswer(selectedIndex, button) {
+            const qData = quizData[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === qData.answer) {
+                score++;
+                button.classList.add('correct');
+                button.innerHTML += " ✅";
+                triggerConfetti();
+            } else {
+                button.classList.add('wrong');
+                button.innerHTML += " ❌";
+                buttons[qData.answer].classList.add('correct');
+                buttons[qData.answer].innerHTML += " ✅";
+                document.getElementById('hint-box').style.display = "block";
+                
+                // Track wrong answers for review
+                wrongAttempts.push({
+                    question: qData.q,
+                    userChoice: qData.options[selectedIndex],
+                    correctChoice: qData.options[qData.answer]
+                });
+            }
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 }, colors: ['#4caf50', '#ffeb3b'] });
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hide');
+            document.getElementById('result-screen').classList.remove('hide');
+
+            document.getElementById('result-name').innerText = document.getElementById('student-name').value;
+            document.getElementById('total-score').innerText = score;
+            
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            document.getElementById('time-taken').innerText = `${mins} മിനിറ്റ് ${secs} സെക്കൻഡ്`;
+
+            let msg = "";
+            if (score === quizData.length) msg = "അതിശയകരം! മുഴുവൻ മാർക്കും നേടി! 🏆";
+            else if (score >= 20) msg = "വളരെ നന്നായി ചെയ്തു! 🌟";
+            else msg = "നന്നായി ശ്രമിച്ചു! അടുത്ത തവണ കൂടുതൽ മെച്ചപ്പെടുത്താം. 👍";
+            
+            document.getElementById('feedback-msg').innerText = msg;
+            
+            // Build Review Section
+            if (wrongAttempts.length > 0) {
+                const reviewContainer = document.getElementById('review-container');
+                const reviewList = document.getElementById('review-list');
+                reviewList.innerHTML = '';
+                
+                wrongAttempts.forEach(attempt => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'review-item';
+                    itemDiv.innerHTML = `
+                        <div class="review-q">${attempt.question}</div>
+                        <div class="review-wrong">നിങ്ങൾ നൽകിയത്: ❌ ${attempt.userChoice}</div>
+                        <div class="review-correct">ശരിയായ ഉത്തരം: ✅ ${attempt.correctChoice}</div>
+                    `;
+                    reviewList.appendChild(itemDiv);
+                });
+                reviewContainer.classList.remove('hide');
+            }
+
+            if (score >= 20 && typeof confetti === 'function') {
+                var duration = 3000;
+                var end = Date.now() + duration;
+                (function frame() {
+                    confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 } });
+                    confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 } });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+            }
+        }
+    </script>
+</body>
+</html>
